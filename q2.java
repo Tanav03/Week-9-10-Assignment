@@ -1,52 +1,86 @@
 import java.util.Scanner;
+import java.util.Arrays;
 
 public class q2 {
-    
-    public static String createSubstringUsingCharAt(String text, int startIndex, int endIndex) {
-        if (startIndex < 0 || endIndex > text.length() || startIndex > endIndex) {
-            return "";
+
+    public static int findLengthWithoutLength(String text) {
+        int count = 0;
+
+        while (true) {
+            try {
+                text.charAt(count);
+                count++;
+            } catch (StringIndexOutOfBoundsException exception) {
+                return count;
+            }
         }
-        
-        StringBuilder substring = new StringBuilder();
-        for (int i = startIndex; i < endIndex; i++) {
-            substring.append(text.charAt(i));
-        }
-        return substring.toString();
     }
-    
-    public static boolean compareStringsUsingCharAt(String str1, String str2) {
-        if (str1.length() != str2.length()) {
+
+    public static String[] splitUsingCharAt(String text) {
+        int length = findLengthWithoutLength(text);
+        int wordCount = 0;
+        boolean insideWord = false;
+
+        for (int index = 0; index < length; index++) {
+            char currentCharacter = text.charAt(index);
+            if (currentCharacter != ' ') {
+                if (!insideWord) {
+                    wordCount++;
+                    insideWord = true;
+                }
+            } else {
+                insideWord = false;
+            }
+        }
+
+        String[] words = new String[wordCount];
+        StringBuilder currentWord = new StringBuilder();
+        int wordIndex = 0;
+
+        for (int index = 0; index < length; index++) {
+            char currentCharacter = text.charAt(index);
+            if (currentCharacter != ' ') {
+                currentWord.append(currentCharacter);
+            } else if (currentWord.length() > 0) {
+                words[wordIndex] = currentWord.toString();
+                wordIndex++;
+                currentWord.setLength(0);
+            }
+        }
+
+        if (currentWord.length() > 0) {
+            words[wordIndex] = currentWord.toString();
+        }
+
+        return words;
+    }
+
+    public static boolean compareStringArrays(String[] firstArray, String[] secondArray) {
+        if (firstArray.length != secondArray.length) {
             return false;
         }
-        
-        for (int i = 0; i < str1.length(); i++) {
-            if (str1.charAt(i) != str2.charAt(i)) {
+
+        for (int index = 0; index < firstArray.length; index++) {
+            if (!firstArray[index].equals(secondArray[index])) {
                 return false;
             }
         }
+
         return true;
     }
     
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        
-        System.out.println("Enter a string:");
+
+        System.out.println("Enter a text line:");
         String text = scanner.nextLine();
-        
-        System.out.println("Enter start index:");
-        int startIndex = scanner.nextInt();
-        
-        System.out.println("Enter end index:");
-        int endIndex = scanner.nextInt();
-        
-        String substringCharAt = createSubstringUsingCharAt(text, startIndex, endIndex);
-        System.out.println("\nSubstring using charAt() method: " + substringCharAt);
-        
-        String substringBuiltIn = text.substring(startIndex, endIndex);
-        System.out.println("Substring using substring() method: " + substringBuiltIn);
-        
-        boolean areEqual = compareStringsUsingCharAt(substringCharAt, substringBuiltIn);
-        System.out.println("\nAre both substrings equal? " + areEqual);
+
+        String[] customWords = splitUsingCharAt(text);
+        String[] builtInWords = text.trim().isEmpty() ? new String[0] : text.trim().split("\\s+");
+
+        System.out.println("Custom split result: " + Arrays.toString(customWords));
+        System.out.println("Built-in split result: " + Arrays.toString(builtInWords));
+        System.out.println("Arrays match: " + compareStringArrays(customWords, builtInWords));
         
         scanner.close();
     }
