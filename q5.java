@@ -2,36 +2,64 @@ import java.util.Scanner;
 
 public class q5 {
 
-    public static String classifyCharacter(char character) {
-        if (character >= 'A' && character <= 'Z') {
-            character = (char) (character + 32);
-        }
+    public static char[] uniqueCharacters(String text) {
+        char[] temp = new char[text.length()];
+        int uniqueCount = 0;
 
-        if (character >= 'a' && character <= 'z') {
-            if (character == 'a' || character == 'e' || character == 'i' || character == 'o' || character == 'u') {
-                return "Vowel";
+        for (int outerIndex = 0; outerIndex < text.length(); outerIndex++) {
+            char currentCharacter = text.charAt(outerIndex);
+            boolean isUnique = true;
+
+            for (int innerIndex = 0; innerIndex < outerIndex; innerIndex++) {
+                if (text.charAt(innerIndex) == currentCharacter) {
+                    isUnique = false;
+                    break;
+                }
             }
 
-            return "Consonant";
+            if (isUnique) {
+                temp[uniqueCount] = currentCharacter;
+                uniqueCount++;
+            }
         }
 
-        return "Not a Letter";
+        char[] result = new char[uniqueCount];
+        for (int index = 0; index < uniqueCount; index++) {
+            result[index] = temp[index];
+        }
+
+        return result;
     }
 
-    public static int[] countVowelsAndConsonants(String text) {
-        int vowels = 0;
-        int consonants = 0;
+    public static String[][] findFrequenciesUsingUniqueCharacters(String text) {
+        char[] unique = uniqueCharacters(text);
+        int[] frequency = new int[256];
 
         for (int index = 0; index < text.length(); index++) {
-            String classification = classifyCharacter(text.charAt(index));
-            if ("Vowel".equals(classification)) {
-                vowels++;
-            } else if ("Consonant".equals(classification)) {
-                consonants++;
+            int asciiValue = text.charAt(index);
+            if (asciiValue < frequency.length) {
+                frequency[asciiValue]++;
             }
         }
 
-        return new int[] { vowels, consonants };
+        String[][] result = new String[unique.length][2];
+
+        for (int index = 0; index < unique.length; index++) {
+            char currentCharacter = unique[index];
+            result[index][0] = currentCharacter == ' ' ? "[space]" : String.valueOf(currentCharacter);
+            result[index][1] = currentCharacter < 256 ? String.valueOf(frequency[currentCharacter]) : "0";
+        }
+
+        return result;
+    }
+
+    public static void displayFrequencyTable(String[][] table) {
+        System.out.printf("%-12s %-10s%n", "Character", "Frequency");
+        System.out.println("------------------------");
+
+        for (int index = 0; index < table.length; index++) {
+            System.out.printf("%-12s %-10s%n", table[index][0], table[index][1]);
+        }
     }
 
     public static void main(String[] args) {
@@ -40,18 +68,9 @@ public class q5 {
         System.out.println("Enter a string:");
         String text = scanner.nextLine();
 
-        int[] counts = countVowelsAndConsonants(text);
+        String[][] table = findFrequenciesUsingUniqueCharacters(text);
+        displayFrequencyTable(table);
 
-        System.out.println();
-        System.out.println("Character classification:");
-        for (int index = 0; index < text.length(); index++) {
-            System.out.println(text.charAt(index) + " -> " + classifyCharacter(text.charAt(index)));
-        }
-
-        System.out.println();
-        System.out.println("Vowel count: " + counts[0]);
-        System.out.println("Consonant count: " + counts[1]);
-        
         scanner.close();
     }
 }
