@@ -16,72 +16,56 @@ public class q2 {
         }
     }
 
-    public static String[] splitUsingCharAt(String text) {
+    public static char[] findUniqueCharacters(String text) {
         int length = findLengthWithoutLength(text);
-        int wordCount = 0;
-        boolean insideWord = false;
+        char[] uniqueCharacters = new char[length];
+        int uniqueCount = 0;
 
-        for (int index = 0; index < length; index++) {
-            char currentCharacter = text.charAt(index);
-            if (currentCharacter != ' ') {
-                if (!insideWord) {
-                    wordCount++;
-                    insideWord = true;
+        for (int outerIndex = 0; outerIndex < length; outerIndex++) {
+            char currentCharacter = text.charAt(outerIndex);
+            boolean isUnique = true;
+
+            for (int innerIndex = 0; innerIndex < outerIndex; innerIndex++) {
+                if (text.charAt(innerIndex) == currentCharacter) {
+                    isUnique = false;
+                    break;
                 }
-            } else {
-                insideWord = false;
+            }
+
+            if (isUnique) {
+                uniqueCharacters[uniqueCount] = currentCharacter;
+                uniqueCount++;
             }
         }
 
-        String[] words = new String[wordCount];
-        StringBuilder currentWord = new StringBuilder();
-        int wordIndex = 0;
-
-        for (int index = 0; index < length; index++) {
-            char currentCharacter = text.charAt(index);
-            if (currentCharacter != ' ') {
-                currentWord.append(currentCharacter);
-            } else if (currentWord.length() > 0) {
-                words[wordIndex] = currentWord.toString();
-                wordIndex++;
-                currentWord.setLength(0);
-            }
+        char[] result = new char[uniqueCount];
+        for (int index = 0; index < uniqueCount; index++) {
+            result[index] = uniqueCharacters[index];
         }
 
-        if (currentWord.length() > 0) {
-            words[wordIndex] = currentWord.toString();
-        }
-
-        return words;
+        return result;
     }
 
-    public static boolean compareStringArrays(String[] firstArray, String[] secondArray) {
-        if (firstArray.length != secondArray.length) {
-            return false;
+    public static String formatCharacters(char[] characters) {
+        String[] display = new String[characters.length];
+
+        for (int index = 0; index < characters.length; index++) {
+            display[index] = characters[index] == ' ' ? "[space]" : String.valueOf(characters[index]);
         }
 
-        for (int index = 0; index < firstArray.length; index++) {
-            if (!firstArray[index].equals(secondArray[index])) {
-                return false;
-            }
-        }
-
-        return true;
+        return Arrays.toString(display);
     }
-    
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        System.out.println("Enter a text line:");
+        System.out.println("Enter a string:");
         String text = scanner.nextLine();
 
-        String[] customWords = splitUsingCharAt(text);
-        String[] builtInWords = text.trim().isEmpty() ? new String[0] : text.trim().split("\\s+");
+        char[] uniqueCharacters = findUniqueCharacters(text);
 
-        System.out.println("Custom split result: " + Arrays.toString(customWords));
-        System.out.println("Built-in split result: " + Arrays.toString(builtInWords));
-        System.out.println("Arrays match: " + compareStringArrays(customWords, builtInWords));
-        
+        System.out.println("Unique characters: " + formatCharacters(uniqueCharacters));
+
         scanner.close();
     }
 }
